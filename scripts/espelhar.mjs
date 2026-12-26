@@ -2,7 +2,7 @@
 /* ------------------------------------------------------------------ *
  * Usar Celular no PC . criado por caducosilva . contato: abobicarlo@gmail.com
  *
- * Conecta num celular ja pareado e abre o espelhamento (scrcpy), sem
+ * Conecta num celular já pareado e abre o espelhamento (scrcpy), sem
  * abrir o painel. Fechar a janela do scrcpy encerra.
  * ------------------------------------------------------------------ */
 
@@ -23,13 +23,13 @@ async function principal() {
   cabecalho("Usar Celular no PC");
 
   if (!adbBin()) {
-    console.log(cor.vermelho("ERRO: nao achei o adb."));
+    console.log(cor.vermelho("ERRO: não achei o adb."));
     console.log("  Instale com:  sudo apt install android-tools-adb");
     process.exitCode = 1;
     return;
   }
   if (!scrcpyBin()) {
-    console.log(cor.vermelho("ERRO: nao achei o scrcpy."));
+    console.log(cor.vermelho("ERRO: não achei o scrcpy."));
     console.log("  Instale com:  sudo apt install scrcpy");
     process.exitCode = 1;
     return;
@@ -39,7 +39,7 @@ async function principal() {
 
   if (!aparelho) {
     console.log(cor.fraco("Procurando o celular na rede..."));
-    // A busca depende de mDNS; se o servidor adb em uso nao tiver, a
+    // A busca depende de mDNS; se o servidor adb em uso não tiver, a
     // procura falharia em silencio.
     await garantirMdns();
 
@@ -55,7 +55,7 @@ async function principal() {
     console.log("");
     console.log(cor.vermelho("Nao achei o celular."));
     console.log("Checklist:");
-    console.log("  - Depuracao sem fio LIGADA no celular");
+    console.log("  - Depuração sem fio LIGADA no celular");
     console.log("  - PC e celular na MESMA rede Wi-Fi");
     console.log("  - Se nunca pareou neste PC (ou trocou de rede), rode o atalho 1 primeiro");
     process.exitCode = 1;
@@ -63,10 +63,10 @@ async function principal() {
   }
 
   console.log(cor.verde(`Conectado: ${aparelho.modelo ?? "Android"}, ${aparelho.serial}`));
-  console.log(cor.fraco("Abrindo resolucao nativa do celular... (feche a janela pra encerrar)"));
+  console.log(cor.fraco("Abrindo resolução nativa do celular... (feche a janela pra encerrar)"));
   console.log("");
 
-  // Nativo; extras da linha de comando vao depois (ex: --turn-screen-off).
+  // Nativo; extras da linha de comando vão depois (ex: --turn-screen-off).
   const extras = process.argv.slice(2);
   const base = await argsObsPadrao(aparelho.serial);
   const scrcpy = abrirScrcpy(aparelho.serial, [...base, ...extras]);
@@ -75,7 +75,7 @@ async function principal() {
   if (process.platform === "win32") {
     await esperar(2000);
     console.log(cor.verde("Janela do scrcpy deve estar aberta. Feche-a pra encerrar."));
-    // Mantem o .bat/atalho vivo ate o usuario fechar o scrcpy.
+    // Mantem o .bat/atalho vivo até o usuário fechar o scrcpy.
     for (;;) {
       const { spawnSync } = await import("node:child_process");
       const { stdout } = spawnSync(

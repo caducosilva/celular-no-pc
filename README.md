@@ -1,91 +1,74 @@
-# celular-no-pc
+![Celular no PC](documentacao/imagens/capa.png)
 
-Aplicação web e utilitário para espelhamento e controle de dispositivos celulares no computador.
+# Celular no PC
 
----
+Mostra a tela do Android no computador e deixa usar com teclado e mouse. Com cabo ou sem: basta ler um QR code.
 
-## O problema
+| | |
+| :-- | :-- |
+| Computador | Windows ou Linux |
+| Celular | Android 11 ou mais novo para usar sem cabo |
+| Precisa de | [Node.js 20](https://nodejs.org/) ou mais novo, `adb` e [scrcpy 2.0](https://github.com/Genymobile/scrcpy) ou mais novo |
+| Feito com | Next.js e TypeScript |
+| Licença | [MIT](LICENSE) |
 
-1. **O que é:** O **celular-no-pc** é um painel web interativo desenvolvido em Next.js para gerenciamento e controle de smartphones.
-2. **Qual necessidade ataca:** Facilita a visualização da tela e arquivos do celular na tela do computador.
-3. **Por que existe:** Soluções comerciais de espelhamento exigem assinaturas caras ou possuem lag excessivo.
-4. **Qual o objetivo:** Prover uma interface gratuita e fluida para controlar o celular pelo PC.
+![Painel](documentacao/imagens/tela.png)
 
----
+## Começar
 
-## Recursos
-
-- ✅ **Conexão Rápida:** Conecta o computador ao celular pela rede local ou USB.
-- ✅ **Interface Web Otimizada:** Painel construído em Next.js e TypeScript.
-- ✅ **Controle por Teclado e Mouse:** Interaja com apps do celular diretamente no PC.
-
----
-
-## Instalação
-
-### Pré-requisitos
-- Node.js v18.0.0 ou superior
-
-### Instalação
-```bash
+```bat
+winget install Google.PlatformTools
+winget install Genymobile.scrcpy
 git clone https://github.com/caducosilva/celular-no-pc.git
 cd celular-no-pc
-npm install
+ABRIR.bat
 ```
 
----
+No Linux, use `scripts/0 - Abrir Painel.sh`. Na primeira vez ele baixa as dependências; depois abre direto no navegador. Fechar a janela preta desliga o painel.
 
-## Como usar
+## Usar
 
-Execute o servidor de desenvolvimento:
-```bash
-npm run dev
-```
-Abra o navegador em `http://localhost:3000`.
+1. No celular, ative **Configurações > Opções do desenvolvedor > Depuração sem fio**.
+2. No painel, clique em **Gerar QR code** e leia com **Parear dispositivo com código QR**.
+3. Clique em **Abrir espelhamento**.
 
----
+Com o cabo USB e a depuração USB ligada, o celular aparece sozinho.
 
-## Configuração
+## Como funciona
 
-| Variável | Descrição | Padrão |
-|---|---|---|
-| `PORT` | Porta de execução do servidor Next.js | `3000` |
-
----
-
-## Detalhes técnicos relevantes
-
-- **Framework:** Next.js 15 (App Router) + TypeScript.
-
----
-
-## Testes
-
-Executar verificações de lint e construção:
-```bash
-npm run build
+```text
+ celular  <---- mesma rede Wi-Fi ou cabo ---->  computador
+                                                    |
+                                  adb: encontra, pareia e conecta
+                                                    |
+                                  scrcpy: mostra a tela e envia
+                                          teclado e mouse
+                                                    |
+                                  painel em 127.0.0.1, só para você
 ```
 
----
+## Segurança
 
-## Problemas comuns
+O painel só aceita acesso do próprio computador. Pedidos vindos de outro aparelho da rede ou de outro site são recusados.
 
-| Mensagem de erro | Causa provável | Solução |
-|---|---|---|
-| `Device not found` | Dispositivo não conectado ou depuração USB desativada | Ative a Depuração USB nas Opções de Desenvolvedor do Android |
+## Problemas
 
----
+| Aconteceu | Faça |
+| :-- | :-- |
+| `adb não encontrado` | Instale pelo comando acima e recarregue a página |
+| O celular fica em "pareando" | Coloque os dois na mesma rede e gere outro QR code |
+| `scrcpy desatualizado` | Instale a versão nova. A que vem no Ubuntu e no Debian é antiga demais |
 
-## Apoie o projeto
+Quem for mexer no código deve ler o [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Se este projeto te ajudou, considere fazer uma doação via PIX:
+## Histórico
 
-```
-f74458dc-2a36-49bd-9250-1cef4365ebb8
-```
+| Data | Mudança |
+| :-- | :-- |
+| 26/12/2026 | Visual novo, tema escuro único e documentação refeita |
 
----
+## Apoie
 
-## Licença
+Se ajudou, um Pix é bem-vindo: `f74458dc-2a36-49bd-9250-1cef4365ebb8`
 
-[MIT](LICENSE) — Carlos Eduardo
+Feito por [Carlos Eduardo](https://github.com/caducosilva), sob licença [MIT](LICENSE).

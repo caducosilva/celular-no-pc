@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as MirrorRequest;
   } catch {
-    /* corpo vazio e valido: usa o primeiro aparelho pronto */
+    /* corpo vazio e válido: usa o primeiro aparelho pronto */
   }
 
   try {

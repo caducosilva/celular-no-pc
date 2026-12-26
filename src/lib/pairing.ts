@@ -17,8 +17,8 @@ export type { PairingPhase, PairingSession } from "@/lib/types";
  * Pareamento por QR code
  *
  * O Android le um QR no formato `WIFI:T:ADB;S:<nome>;P:<senha>;;`.
- * Depois de ler, o aparelho anuncia um servico mDNS `_adb-tls-pairing._tcp`
- * cujo nome de instancia e exatamente o <nome> do QR, e ai basta rodar
+ * Depois de ler, o aparelho anuncia um serviço mDNS `_adb-tls-pairing._tcp`
+ * cujo nome de instancia e exatamente o <nome> do QR, e aí basta rodar
  * `adb pair <ip:porta> <senha>`. E o mesmo fluxo do Android Studio.
  * ------------------------------------------------------------------ */
 
@@ -63,7 +63,7 @@ export async function startPairing(): Promise<PairingSession> {
     errorCorrectionLevel: "M",
     margin: 2,
     scale: 8,
-    // preto no branco puro: contraste maximo pra camera do celular
+    // preto no branco puro: contraste máximo pra câmera do celular
     color: { dark: "#000000", light: "#FFFFFF" },
   });
 
@@ -88,9 +88,9 @@ export async function startPairing(): Promise<PairingSession> {
 }
 
 async function watchPairing(session: InternalSession): Promise<void> {
-  // Sem mDNS vivo nao adianta esperar: o anuncio do celular nunca chega e
-  // o aparelho ficaria preso em "pareando dispositivo" ate o usuario
-  // desistir. Melhor falhar rapido e dizer o porque.
+  // Sem mDNS vivo não adianta esperar: o anuncio do celular nunca chega e
+  // o aparelho ficaria preso em "pareando dispositivo" até o usuário
+  // desistir. Melhor falhar rápido e dizer o porque.
   const saude = await ensureMdnsReady();
   if (session.cancelled) return;
   if (!saude.ok) {
@@ -134,13 +134,13 @@ async function watchPairing(session: InternalSession): Promise<void> {
           session.serial = serial;
         } else {
           session.phase = "error";
-          session.message = "Pareou, mas nao consegui conectar. Tente novamente.";
+          session.message = "Pareou, mas não consegui conectar. Tente novamente.";
         }
         return;
       }
 
-      // Falhou. Pode ser um anuncio antigo que ainda esta no cache do
-      // mDNS, entao vale insistir um pouco, mas nao pra sempre, senao a
+      // Falhou. Pode ser um anuncio antigo que ainda está no cache do
+      // mDNS, então vale insistir um pouco, mas não pra sempre, senão a
       // gente martela o mesmo endpoint por 3 minutos sem dizer nada.
       if (tentativasDePair >= 3) {
         session.phase = "error";
@@ -151,7 +151,7 @@ async function watchPairing(session: InternalSession): Promise<void> {
       }
 
       session.phase = "waiting";
-      session.message = `Nao consegui parear (tentativa ${tentativasDePair} de 3). Tentando de novo...`;
+      session.message = `Não consegui parear (tentativa ${tentativasDePair} de 3). Tentando de novo...`;
     }
 
     await sleep(POLL_MS);

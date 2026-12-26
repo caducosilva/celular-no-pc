@@ -5,7 +5,7 @@ import { cancelPairing, getPairing, startPairing } from "@/lib/pairing";
 
 export const dynamic = "force-dynamic";
 
-/** Estado da sessao de pareamento em andamento (polling do front). */
+/** Estado da sessão de pareamento em andamento (polling do front). */
 export async function GET() {
   const session = getPairing();
   if (!session) return NextResponse.json({ session: null });

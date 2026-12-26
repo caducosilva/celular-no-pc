@@ -1,11 +1,11 @@
 import { BRAND } from "@/lib/brand";
 
 /**
- * Marca da caducosilva no cabecalho.
+ * Marca da caducosilva no cabeçalho.
  *
- * Substitui o antigo selo flutuante: um badge fixo por cima do conteudo
+ * Substitui o antigo selo flutuante: um badge fixo por cima do conteúdo
  * atrapalha em tela pequena e briga com a ideia de interface limpa.
- * Aqui ele e so mais um elemento no fluxo da pagina.
+ * Aqui ele e só mais um elemento no fluxo da página.
  */
 export default function BrandMark() {
   return (

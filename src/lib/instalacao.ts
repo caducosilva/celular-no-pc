@@ -1,9 +1,9 @@
 /**
- * Comando de instalacao certo pra cada sistema.
+ * Comando de instalação certo pra cada sistema.
  *
- * A interface antes sugeria `winget` pra todo mundo, o que nao ajuda em
- * nada quem esta no Linux ou no macOS. O /api/status ja devolve a
- * plataforma, entao da pra mostrar o comando que a pessoa realmente pode
+ * A interface antes sugeria `winget` pra todo mundo, o que não ajuda em
+ * nada quem está no Linux ou no macOS. O /api/status já devolve a
+ * plataforma, então da pra mostrar o comando que a pessoa realmente pode
  * copiar e colar.
  */
 
@@ -20,9 +20,9 @@ const COMANDOS: Record<"win32" | "darwin" | "linux", Record<Ferramenta, string>>
   },
   linux: {
     adb: "sudo apt install android-tools-adb",
-    // De proposito NAO sugerimos `apt install scrcpy`: Debian, Ubuntu e Mint
-    // empacotam o 1.25 (de 2022), que nao fala com Android recente.
-    scrcpy: "baixe a versao mais nova em github.com/Genymobile/scrcpy/releases",
+    // De proposito NÃO sugerimos `apt install scrcpy`: Debian, Ubuntu e Mint
+    // empacotam o 1.25 (de 2022), que não fala com Android recente.
+    scrcpy: "baixe a versão mais nova em github.com/Genymobile/scrcpy/releases",
   },
 };
 

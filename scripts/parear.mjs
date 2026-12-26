@@ -41,14 +41,14 @@ async function principal() {
   cabecalho("Parear Celular");
 
   if (!adbBin()) {
-    console.log(cor.vermelho("ERRO: nao achei o adb."));
+    console.log(cor.vermelho("ERRO: não achei o adb."));
     console.log("  Instale com:  sudo apt install android-tools-adb");
-    console.log(cor.fraco("  De preferencia use as Platform Tools oficiais: elas tem mDNS."));
+    console.log(cor.fraco("  De preferência use as Platform Tools oficiais: elas têm mDNS."));
     process.exitCode = 1;
     return;
   }
 
-  // Ja esta conectado? Entao nao precisa parear de novo.
+  // Já está conectado? Então não precisa parear de novo.
   const jaTem = await primeiroDispositivo();
   if (jaTem) {
     console.log(cor.verde(`O celular JA esta pareado e conectado: ${jaTem.serial}`));
@@ -58,8 +58,8 @@ async function principal() {
 
   const saude = await garantirMdns();
   if (!saude.ok) {
-    console.log(cor.vermelho("ERRO: este adb nao tem descoberta mDNS."));
-    console.log("Sem mDNS o pareamento por QR nao funciona, o celular fica esperando pra sempre.");
+    console.log(cor.vermelho("ERRO: este adb não tem descoberta mDNS."));
+    console.log("Sem mDNS o pareamento por QR não funciona, o celular fica esperando pra sempre.");
     console.log("Instale as Platform Tools oficiais do Android e rode de novo:");
     console.log(cor.fraco("  https://developer.android.com/tools/releases/platform-tools"));
     process.exitCode = 1;
@@ -68,7 +68,7 @@ async function principal() {
   console.log(cor.fraco(`mDNS: ${saude.daemon}`));
 
   // O Android le `WIFI:T:ADB;S:<nome>;P:<senha>;;` e passa a anunciar um
-  // servico mDNS cujo nome de instancia e exatamente esse <nome>.
+  // serviço mDNS cujo nome de instancia e exatamente esse <nome>.
   const nome = `ADB_caducosilva_${token(6)}`;
   const senha = token(12);
   const QRCode = require("qrcode");
@@ -80,12 +80,12 @@ async function principal() {
 
   console.log("");
   console.log(cor.amarelo("No celular abra:"));
-  console.log("  Config > Opcoes do desenvolvedor > Depuracao sem fio");
-  console.log("  > Parear dispositivo com codigo QR");
+  console.log("  Config > Opções do desenvolvedor > Depuração sem fio");
+  console.log("  > Parear dispositivo com código QR");
   console.log("");
   console.log(desenho);
-  console.log(cor.amarelo("Aponte a camera pro QR acima. Eu pareio sozinho."));
-  console.log(cor.fraco("(ate 3 minutos de espera, Ctrl+C pra cancelar)"));
+  console.log(cor.amarelo("Aponte a câmera pro QR acima. Eu pareio sozinho."));
+  console.log(cor.fraco("(até 3 minutos de espera, Ctrl+C pra cancelar)"));
   console.log("");
 
   const limite = Date.now() + TIMEOUT_MS;
@@ -114,7 +114,7 @@ async function principal() {
           }
           await esperar(POLL_MS);
         }
-        console.log(cor.vermelho("Pareou, mas nao conectou. Rode este atalho de novo."));
+        console.log(cor.vermelho("Pareou, mas não conectou. Rode este atalho de novo."));
         process.exitCode = 1;
         return;
       }
@@ -134,8 +134,8 @@ async function principal() {
   console.log("");
   console.log(cor.vermelho("Nao pareou dentro do tempo."));
   console.log("Checklist:");
-  console.log("  - PC e celular na MESMA rede Wi-Fi (rede de convidado nao funciona)");
-  console.log("  - Depuracao sem fio LIGADA no celular");
+  console.log("  - PC e celular na MESMA rede Wi-Fi (rede de convidado não funciona)");
+  console.log("  - Depuração sem fio LIGADA no celular");
   console.log("  - Isolamento de clientes / AP isolation desligado no roteador");
   process.exitCode = 1;
 }

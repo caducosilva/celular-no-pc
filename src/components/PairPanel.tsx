@@ -59,7 +59,7 @@ export default function PairPanel({ onPaired }: { onPaired: () => void }) {
         const dados = await resposta.json();
         if (dados.session) setSession(dados.session);
       } catch {
-        // servidor reiniciou ou caiu: tenta de novo no proximo tick
+        // servidor reiniciou ou caiu: tenta de novo no próximo tick
       }
     }, 1200);
 
@@ -114,8 +114,8 @@ export default function PairPanel({ onPaired }: { onPaired: () => void }) {
 
       {session && emAndamento && (
         <div className="mb-5 flex flex-col items-center gap-3">
-          {/* O fundo do QR fica branco nos dois temas: leitor de camera
-              precisa de contraste alto e nao entende QR invertido. */}
+          {/* O fundo do QR fica branco nos dois temas: leitor de câmera
+              precisa de contraste alto e não entende QR invertido. */}
           <div className="rounded-xl border border-[var(--borda)] bg-white p-3">
             <Image
               src={session.qrDataUrl}

@@ -15,11 +15,11 @@ export async function GET() {
   }
 
   // Checar aqui, no carregamento do painel, faz o conserto acontecer antes
-  // de o usuario escanear qualquer QR, e nao depois de ele ficar preso
+  // de o usuário escanear qualquer QR, e não depois de ele ficar preso
   // esperando o pareamento que nunca vem.
   const mdns = adbBin
     ? await ensureMdnsReady()
-    : { ok: false, daemon: null, restarted: false, detail: "adb nao encontrado." };
+    : { ok: false, daemon: null, restarted: false, detail: "adb não encontrado." };
 
   const versaoScrcpy = await scrcpyVersion();
 
@@ -29,7 +29,7 @@ export async function GET() {
       found: Boolean(scrcpyBin),
       path: scrcpyBin,
       version: versaoScrcpy.texto,
-      // so acusamos "velho" quando conseguimos ler a versao
+      // só acusamos "velho" quando conseguimos ler a versão
       tooOld: versaoScrcpy.maior !== null && versaoScrcpy.maior < SCRCPY_MINIMO,
     },
     mdns,

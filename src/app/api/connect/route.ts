@@ -4,7 +4,7 @@ import { AdbNotFoundError, connectViaMdns, disconnectAll, firstReadyDevice } fro
 
 export const dynamic = "force-dynamic";
 
-/** Reconecta num aparelho ja pareado, descobrindo a porta atual por mDNS. */
+/** Reconecta num aparelho já pareado, descobrindo a porta atual por mDNS. */
 export async function POST() {
   try {
     const existing = await firstReadyDevice();
@@ -21,8 +21,8 @@ export async function POST() {
           ok: false,
           endpoint,
           error: endpoint
-            ? `Achei o celular em ${endpoint}, mas a conexao foi recusada. Pareie de novo.`
-            : "Nenhum celular encontrado na rede. Ligue a depuracao sem fio e confira se os dois estao no mesmo Wi-Fi.",
+            ? `Achei o celular em ${endpoint}, mas a conexão foi recusada. Pareie de novo.`
+            : "Nenhum celular encontrado na rede. Ligue a depuração sem fio e confira se os dois estão no mesmo Wi-Fi.",
         },
         { status: 404 },
       );

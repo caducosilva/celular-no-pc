@@ -2,8 +2,8 @@
  * Celular no PC . criado por caducosilva . contato: abobicarlo@gmail.com
  *
  * Pedacos de adb compartilhados pelos atalhos avulsos (parear/espelhar).
- * E a mesma logica de src/lib/adb.ts, reescrita aqui em JS puro porque
- * aquele modulo e TypeScript e so roda dentro do Next.
+ * E a mesma lógica de src/lib/adb.ts, reescrita aqui em JS puro porque
+ * aquele modulo e TypeScript e só roda dentro do Next.
  * ------------------------------------------------------------------ */
 
 import { execFile, spawn } from "node:child_process";
@@ -34,7 +34,7 @@ export const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
  *
  * O adb das Platform Tools vem antes do da distro de proposito: o
  * pacote `android-tools-adb` do Debian/Ubuntu/Mint costuma vir sem
- * descoberta mDNS, e sem mDNS o pareamento por QR nao funciona.
+ * descoberta mDNS, e sem mDNS o pareamento por QR não funciona.
  * ---------------------------------------------------------------- */
 
 const CANDIDATOS_ADB = [
@@ -53,7 +53,7 @@ const CANDIDATOS_ADB = [
 ];
 
 // Instalacoes manuais vem antes das do sistema: o pacote da distro ainda e
-// o scrcpy 1.25, de 2022, que nao fala com Android recente.
+// o scrcpy 1.25, de 2022, que não fala com Android recente.
 const CANDIDATOS_SCRCPY = [
   path.join(HOME, ".local", "opt", "scrcpy", "scrcpy"),
   path.join(HOME, ".local", "bin", "scrcpy"),
@@ -86,13 +86,13 @@ export const adbBin = () => resolver(CANDIDATOS_ADB);
 export const scrcpyBin = () => resolver(CANDIDATOS_SCRCPY) ?? acharNoWingetScrcpy();
 
 /* ---------------------------------------------------------------- *
- * Execucao
+ * Execução
  * ---------------------------------------------------------------- */
 
-/** Roda o adb e devolve a saida. Erro vira texto: o adb usa exit != 0 pra coisa normal. */
+/** Roda o adb e devolve a saída. Erro vira texto: o adb usa exit != 0 pra coisa normal. */
 export async function adb(args, timeoutMs = 15000) {
   const bin = adbBin();
-  if (!bin) throw new Error("adb nao encontrado.");
+  if (!bin) throw new Error("adb não encontrado.");
   try {
     const { stdout, stderr } = await execFileAsync(bin, args, {
       timeout: timeoutMs,
@@ -115,9 +115,9 @@ async function versaoDaemonMdns() {
 }
 
 /**
- * Garante que o servidor adb da porta 5037 enxerga servicos mDNS.
+ * Garante que o servidor adb da porta 5037 enxerga serviços mDNS.
  *
- * So existe UM servidor adb por maquina e quem subiu primeiro manda. Se
+ * Só existe UM servidor adb por maquina e quem subiu primeiro manda. Se
  * foi um adb sem mDNS (o da distro, ou o que vem junto do scrcpy), o
  * `adb mdns services` responde vazio pra sempre e o celular fica preso
  * em "pareando dispositivo". Nesse caso a gente reinicia o servidor com
@@ -127,7 +127,7 @@ export async function garantirMdns() {
   let daemon = await versaoDaemonMdns();
   if (daemon) return { ok: true, reiniciou: false, daemon };
 
-  console.log(cor.fraco("O servidor adb em uso nao tem mDNS. Reiniciando com o adb correto..."));
+  console.log(cor.fraco("O servidor adb em uso não tem mDNS. Reiniciando com o adb correto..."));
   await adb(["kill-server"], 10000);
   await adb(["start-server"], 20000);
   daemon = await versaoDaemonMdns();
@@ -158,7 +158,7 @@ function ehWifi(serial) {
   return /:\d+$/.test(serial) || String(serial).includes("_adb-tls-");
 }
 
-/** Primeiro aparelho pronto. Prefere USB; Wi-Fi so se nao houver cabo. */
+/** Primeiro aparelho pronto. Prefere USB; Wi-Fi só se não houver cabo. */
 export async function primeiroDispositivo() {
   const saida = await adb(["devices", "-l"]);
   const prontos = [];
@@ -166,7 +166,7 @@ export async function primeiroDispositivo() {
     const texto = linha.trim();
     if (!texto || texto.startsWith("List of devices") || texto.startsWith("*")) continue;
 
-    // O serial pode ter espaco: quando duas instancias mDNS tem o mesmo
+    // O serial pode ter espaço: quando duas instancias mDNS tem o mesmo
     // nome, o adb desambigua e a linha vira
     //   adb-RQ...-372ZY9 (2)._adb-tls-connect._tcp   device  model:SM_S938B
     // Ancorar no estado evita ler o pedaco errado como serial.
@@ -186,7 +186,7 @@ export async function primeiroDispositivo() {
 
   const usb = prontos.find((d) => !d.wifi);
   if (usb) {
-    // Com cabo ativo, corta Wi-Fi/mDNS do mesmo aparelho pra nao competir
+    // Com cabo ativo, corta Wi-Fi/mDNS do mesmo aparelho pra não competir
     for (const w of prontos.filter((d) => d.wifi)) {
       try {
         await adb(["disconnect", w.serial]);
@@ -250,7 +250,7 @@ export async function tamanhoTela(serial) {
 }
 
 /**
- * Args padrao: resolucao nativa do celular.
+ * Args padrão: resolução nativa do celular.
  * Sem crop, sem max-size/fps/bitrate (o aparelho define).
  * --stay-awake evita que a tela apague durante o uso.
  */
@@ -261,7 +261,7 @@ export async function argsObsPadrao(_serial) {
 
 export function abrirScrcpy(serial, argumentosExtras = []) {
   const bin = scrcpyBin();
-  if (!bin) throw new Error("scrcpy nao encontrado.");
+  if (!bin) throw new Error("scrcpy não encontrado.");
   const adb = adbBin();
   const cwd = path.dirname(bin);
   const args = ["-s", serial, "--window-title", "Celular no PC - caducosilva", ...argumentosExtras];
@@ -303,6 +303,6 @@ export function abrirScrcpy(serial, argumentosExtras = []) {
 export function cabecalho(titulo) {
   console.log("");
   console.log(cor.ciano(`${titulo} . criado por caducosilva . contato: abobicarlo@gmail.com`));
-  console.log(cor.fraco("doacoes via PIX: f74458dc-2a36-49bd-9250-1cef4365ebb8"));
+  console.log(cor.fraco("doações via Pix: f74458dc-2a36-49bd-9250-1cef4365ebb8"));
   console.log("");
 }

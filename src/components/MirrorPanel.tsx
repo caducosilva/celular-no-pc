@@ -34,7 +34,7 @@ const OPCOES: { chave: keyof MirrorOptions; rotulo: string; ajuda: string }[] = 
   },
 ];
 
-/** Resolucao nativa do aparelho: sem crop, sem forcar fps/bitrate/tamanho. */
+/** Resolução nativa do aparelho: sem crop, sem forçar fps/bitrate/tamanho. */
 const DEFAULTS: MirrorOptions = {
   stayAwake: true,
 };
@@ -46,7 +46,7 @@ export default function MirrorPanel({
 }: {
   device: Device | null;
   scrcpyOk: boolean;
-  /** vem do /api/status; define o comando de instalacao sugerido */
+  /** vem do /api/status; define o comando de instalação sugerido */
   plataforma?: string;
 }) {
   const [options, setOptions] = useState<MirrorOptions>(DEFAULTS);
@@ -70,7 +70,7 @@ export default function MirrorPanel({
       const dados = await resposta.json();
       if (!resposta.ok) throw new Error(dados.error ?? "Falha ao abrir o espelhamento.");
       setMensagem(
-        "Janela do scrcpy aberta na resolucao nativa. Feche a janela pra encerrar.",
+        "Espelhamento aberto. Feche a janela para encerrar.",
       );
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Falha ao abrir o espelhamento.");
@@ -86,8 +86,7 @@ export default function MirrorPanel({
       <h2 className="card-titulo mb-4">Espelhar</h2>
 
       <p className="mb-5 text-sm text-[var(--texto-fraco)]">
-        Usa a resolucao e o FPS nativos do celular. Sem forcar 1080×1920, bitrate nem
-        crop 9:16.
+        A imagem sai na resolução do próprio celular.
       </p>
 
       <div className="mb-5 space-y-0.5">

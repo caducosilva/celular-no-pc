@@ -1,6 +1,6 @@
 /**
  * Marca pessoal caducosilva.
- * Centraliza os dados publicos usados no selo, no rodape e no README.
+ * Centraliza os dados públicos usados no selo, no rodape e no README.
  */
 export const BRAND = {
   name: "caducosilva",

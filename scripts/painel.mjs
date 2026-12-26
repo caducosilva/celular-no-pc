@@ -3,10 +3,10 @@
  * Celular no PC . criado por caducosilva . contato: abobicarlo@gmail.com
  *
  * Nucleo do launcher, igual no Windows e no Linux. Ele:
- *   1. instala as dependencias na primeira vez;
+ *   1. instala as dependências na primeira vez;
  *   2. acha uma porta livre (nunca fica presa na 3000 ocupada);
  *   3. sobe o painel preso em 127.0.0.1;
- *   4. abre o navegador padrao do usuario;
+ *   4. abre o navegador padrão do usuário;
  *   5. derruba tudo quando esta janela fecha, liberando a porta.
  *
  * O passo 5 e o motivo deste arquivo existir: o servidor roda como FILHO
@@ -50,15 +50,15 @@ function portaEstaLivre(porta) {
 }
 
 /**
- * Procura um painel DESTE projeto ja no ar.
+ * Procura um painel DESTE projeto já no ar.
  *
  * Existe porque o `next dev` se recusa a subir uma segunda vez na mesma
  * pasta ("Another next dev server is already running"), mesmo em outra
- * porta. Entao, se ja tem painel rodando, a gente so abre o navegador
+ * porta. Então, se já tem painel rodando, a gente só abre o navegador
  * nele em vez de falhar.
  *
  * O /api/status serve de assinatura: confirma que quem atende a porta e
- * este app, e nao outra coisa qualquer do usuario.
+ * este app, e não outra coisa qualquer do usuário.
  */
 async function acharPainelNoAr() {
   for (let porta = PORTA_PREFERIDA; porta <= ULTIMA_PORTA; porta++) {
@@ -83,7 +83,7 @@ async function acharPorta() {
   for (let porta = PORTA_PREFERIDA; porta <= ULTIMA_PORTA; porta++) {
     if (await portaEstaLivre(porta)) return porta;
   }
-  // Faixa toda ocupada: pede uma efemera pro proprio sistema.
+  // Faixa toda ocupada: pede uma efemera pro próprio sistema.
   return new Promise((resolve, reject) => {
     const teste = net.createServer();
     teste.once("error", reject);
@@ -95,7 +95,7 @@ async function acharPorta() {
 }
 
 /* ---------------------------------------------------------------- *
- * Navegador padrao
+ * Navegador padrão
  * ---------------------------------------------------------------- */
 
 function abrirNavegador(url) {
@@ -106,7 +106,7 @@ function abrirNavegador(url) {
       : ["xdg-open", [url]];
 
   try {
-    // Solto de proposito: o navegador nao pode morrer junto com o painel.
+    // Solto de proposito: o navegador não pode morrer junto com o painel.
     spawn(comando, argumentos, { stdio: "ignore", detached: true }).unref();
     return true;
   } catch {
@@ -154,7 +154,7 @@ function limpar() {
     return;
   }
 
-  // No Linux/macOS o servidor esta num grupo proprio (detached), entao o
+  // No Linux/macOS o servidor está num grupo próprio (detached), então o
   // PID negativo derruba o next e os workers dele de uma vez.
   try {
     process.kill(-servidor.pid, "SIGTERM");
@@ -162,7 +162,7 @@ function limpar() {
     try {
       servidor.kill("SIGTERM");
     } catch {
-      /* ja morreu */
+      /* já morreu */
     }
   }
 }
@@ -175,7 +175,7 @@ function instalarLimpeza() {
       process.exit(0);
     });
   }
-  // Fechar a janela do terminal tambem fecha o stdin.
+  // Fechar a janela do terminal também fecha o stdin.
   process.stdin.on("end", () => {
     limpar();
     process.exit(0);
@@ -189,20 +189,20 @@ function instalarLimpeza() {
 async function principal() {
   console.log("");
   console.log(cor.ciano("Celular no PC . criado por caducosilva . contato: abobicarlo@gmail.com"));
-  console.log(cor.fraco("doacoes via PIX: f74458dc-2a36-49bd-9250-1cef4365ebb8"));
+  console.log(cor.fraco("doações via Pix: f74458dc-2a36-49bd-9250-1cef4365ebb8"));
   console.log("");
 
   if (!fs.existsSync(path.join(RAIZ, "package.json"))) {
-    console.log(cor.vermelho("ERRO: nao achei a pasta do projeto."));
+    console.log(cor.vermelho("ERRO: não achei a pasta do projeto."));
     console.log("Deixe este arquivo dentro da pasta 'scripts' do projeto.");
     process.exitCode = 1;
     return;
   }
 
-  // 1. dependencias
+  // 1. dependências
   if (!fs.existsSync(path.join(RAIZ, "node_modules"))) {
-    console.log(cor.amarelo("Primeira execucao: baixando as dependencias."));
-    console.log(cor.fraco("Isso demora alguns minutos. Nas proximas vezes abre na hora."));
+    console.log(cor.amarelo("Primeira execução: baixando as dependências."));
+    console.log(cor.fraco("Isso demora alguns minutos. Nas próximas vezes abre na hora."));
     console.log("");
     const npm = spawnSync(EH_WINDOWS ? "npm.cmd" : "npm", ["install", "--no-fund", "--no-audit"], {
       cwd: RAIZ,
@@ -211,14 +211,14 @@ async function principal() {
     });
     if (npm.status !== 0) {
       console.log("");
-      console.log(cor.vermelho("ERRO: o npm install falhou. Confira sua conexao e tente de novo."));
+      console.log(cor.vermelho("ERRO: o npm install falhou. Confira sua conexão e tente de novo."));
       process.exitCode = 1;
       return;
     }
     console.log("");
   }
 
-  // 2. ja tem painel no ar? entao so abre o navegador nele
+  // 2. já tem painel no ar? então só abre o navegador nele
   const portaEmUso = await acharPainelNoAr();
   if (portaEmUso !== null) {
     const urlEmUso = `http://127.0.0.1:${portaEmUso}`;
@@ -227,7 +227,7 @@ async function principal() {
       console.log(cor.amarelo(`Abra o endereco na mao: ${urlEmUso}`));
     }
     console.log("");
-    console.log(cor.fraco("Quem desliga ele e a janela que o abriu, nao esta."));
+    console.log(cor.fraco("Quem desliga o painel é a janela que o abriu, não esta."));
     console.log("");
     return;
   }
@@ -255,7 +255,7 @@ async function principal() {
   instalarLimpeza();
 
   servidor.on("exit", (codigo) => {
-    // Se o servidor cair sozinho, o launcher cai junto (nao deixa porta presa).
+    // Se o servidor cair sozinho, o launcher cai junto (não deixa porta presa).
     if (!jaLimpou) {
       console.log("");
       console.log(cor.vermelho(`O painel encerrou (codigo ${codigo ?? 0}).`));
@@ -277,10 +277,10 @@ async function principal() {
   console.log("");
   console.log(cor.verde(`Pronto! O painel esta em ${url}`));
   if (!abriu) {
-    console.log(cor.amarelo("Nao consegui abrir o navegador sozinho. Abra o endereco acima na mao."));
+    console.log(cor.amarelo("Não consegui abrir o navegador sozinho. Abra o endereço acima na mão."));
   }
   console.log("");
-  console.log(cor.fraco("No celular: Config > Opcoes do desenvolvedor > Depuracao sem fio"));
+  console.log(cor.fraco("No celular: Config > Opções do desenvolvedor > Depuração sem fio"));
   console.log(cor.fraco("Celular e PC precisam estar na mesma rede Wi-Fi."));
   console.log("");
   console.log(cor.amarelo("Deixe ESTA janela aberta enquanto estiver usando o painel."));

@@ -1,103 +1,27 @@
 @import "tailwindcss";
 
-/* ------------------------------------------------------------------ *
- * Design system — clean, neutro, legivel, claro e escuro.
- *
- * Os tokens sao semanticos (--bg, --texto, --borda...) em vez de
- * decorativos. Assim o tema troca mexendo so nesta secao: nenhum
- * componente sabe qual cor esta em uso.
- * ------------------------------------------------------------------ */
+/* Tema escuro único. As cores ficam só aqui: nenhum componente sabe qual está em uso. */
 
 :root {
-  --bg: #ffffff;
-  --superficie: #ffffff;
-  --superficie-2: #f4f4f5;
-  --texto: #18181b;
-  --texto-suave: #52525b;
-  --texto-fraco: #71717a;
-  --borda: #e4e4e7;
-  --borda-forte: #d4d4d8;
-  --acento: #2563eb;
-  --acento-hover: #1d4ed8;
-  --acento-suave: #eff6ff;
-  --acento-texto: #ffffff;
-  --ok: #15803d;
-  --aviso: #b45309;
-  --perigo: #dc2626;
-  --perigo-suave: #fef2f2;
-  --anel: #2563eb33;
-  --sombra: 0 1px 2px rgb(0 0 0 / 0.05);
-  --sombra-media: 0 4px 12px -2px rgb(0 0 0 / 0.08);
-}
-
-/* O tema segue o sistema por padrao... */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b0c0e;
-    --superficie: #141518;
-    --superficie-2: #1c1d21;
-    --texto: #f4f4f5;
-    --texto-suave: #a1a1aa;
-    --texto-fraco: #8b8b93;
-    --borda: #27282c;
-    --borda-forte: #3a3b40;
-    --acento: #60a5fa;
-    --acento-hover: #93c5fd;
-    --acento-suave: #172033;
-    --acento-texto: #0b0c0e;
-    --ok: #4ade80;
-    --aviso: #fbbf24;
-    --perigo: #f87171;
-    --perigo-suave: #2a1416;
-    --anel: #60a5fa3d;
-    --sombra: 0 1px 2px rgb(0 0 0 / 0.4);
-    --sombra-media: 0 4px 12px -2px rgb(0 0 0 / 0.5);
-  }
-}
-
-/* ...mas a escolha manual do usuario sempre ganha. */
-:root[data-theme="light"] {
-  --bg: #ffffff;
-  --superficie: #ffffff;
-  --superficie-2: #f4f4f5;
-  --texto: #18181b;
-  --texto-suave: #52525b;
-  --texto-fraco: #71717a;
-  --borda: #e4e4e7;
-  --borda-forte: #d4d4d8;
-  --acento: #2563eb;
-  --acento-hover: #1d4ed8;
-  --acento-suave: #eff6ff;
-  --acento-texto: #ffffff;
-  --ok: #15803d;
-  --aviso: #b45309;
-  --perigo: #dc2626;
-  --perigo-suave: #fef2f2;
-  --anel: #2563eb33;
-  --sombra: 0 1px 2px rgb(0 0 0 / 0.05);
-  --sombra-media: 0 4px 12px -2px rgb(0 0 0 / 0.08);
-}
-
-:root[data-theme="dark"] {
-  --bg: #0b0c0e;
-  --superficie: #141518;
-  --superficie-2: #1c1d21;
-  --texto: #f4f4f5;
-  --texto-suave: #a1a1aa;
-  --texto-fraco: #8b8b93;
-  --borda: #27282c;
-  --borda-forte: #3a3b40;
+  --bg: #121014;
+  --superficie: #1d1a20;
+  --superficie-2: #2a262e;
+  --texto: #f6f2ef;
+  --texto-suave: #aba4ae;
+  --texto-fraco: #aba4ae;
+  --borda: #3a353f;
+  --borda-forte: #3a353f;
   --acento: #60a5fa;
   --acento-hover: #93c5fd;
-  --acento-suave: #172033;
-  --acento-texto: #0b0c0e;
+  --acento-suave: #1b2638;
+  --acento-texto: #0c0a0e;
   --ok: #4ade80;
   --aviso: #fbbf24;
-  --perigo: #f87171;
-  --perigo-suave: #2a1416;
+  --perigo: #ff6b62;
+  --perigo-suave: #3a1d1f;
   --anel: #60a5fa3d;
-  --sombra: 0 1px 2px rgb(0 0 0 / 0.4);
-  --sombra-media: 0 4px 12px -2px rgb(0 0 0 / 0.5);
+  --sombra: none;
+  --sombra-media: none;
 }
 
 @theme inline {
@@ -113,17 +37,15 @@
   --color-aviso: var(--aviso);
   --color-perigo: var(--perigo);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-texto), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 html {
-  color-scheme: light dark;
-}
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-:root[data-theme="dark"] {
   color-scheme: dark;
+}
+
+h1 {
+  font-family: var(--font-titulo), var(--font-sans);
 }
 
 body {

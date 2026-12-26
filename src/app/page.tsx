@@ -7,7 +7,6 @@ import DevicePanel from "@/components/DevicePanel";
 import MirrorPanel from "@/components/MirrorPanel";
 import PairPanel from "@/components/PairPanel";
 import StatusPill from "@/components/StatusPill";
-import ThemeToggle from "@/components/ThemeToggle";
 import { BRAND } from "@/lib/brand";
 import { comandoInstalar } from "@/lib/instalacao";
 import type { Device, ToolStatus } from "@/lib/types";
@@ -43,7 +42,7 @@ export default function Home() {
     };
   }, [carregarDevices]);
 
-  // USB (cabo) tem prioridade; Wi-Fi so se nao houver USB pronto
+  // USB (cabo) tem prioridade; Wi-Fi só se não houver USB pronto
   const conectado =
     devices.find((device) => device.state === "device" && !device.wireless) ??
     devices.find((device) => device.state === "device") ??
@@ -53,11 +52,10 @@ export default function Home() {
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
       <div className="mb-8 flex items-center justify-between gap-4">
         <BrandMark />
-        <ThemeToggle />
       </div>
 
       <header className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{BRAND.appName}</h1>
+        <h1 className="text-3xl font-bold sm:text-4xl">{BRAND.appName}</h1>
         <p className="mt-2 max-w-prose text-[var(--texto-suave)]">{BRAND.tagline}</p>
 
         <div className="mt-5 flex flex-wrap gap-2">
@@ -133,7 +131,7 @@ export default function Home() {
           · {BRAND.contact}
         </p>
         <p className="mt-1 break-all">
-          Curtiu? Doações via PIX (chave aleatória): {BRAND.pixKey}
+          Apoie com um Pix: {BRAND.pixKey}
         </p>
       </footer>
     </main>

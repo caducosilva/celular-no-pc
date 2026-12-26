@@ -11,11 +11,11 @@ export type { Device, DeviceState, MdnsService, MirrorOptions } from "@/lib/type
 const execFileAsync = promisify(execFile);
 
 /* ------------------------------------------------------------------ *
- * Localizacao dos binarios
+ * Localização dos binarios
  *
  * O adb que vem empacotado junto do scrcpy no Windows costuma falhar com
  * "CreateProcessW() error 5 / Could not start adb server". Por isso ele
- * fica sempre por ultimo na lista, e exportamos a variavel de ambiente
+ * fica sempre por último na lista, e exportamos a variável de ambiente
  * ADB apontando pro adb escolhido quando lancamos o scrcpy.
  * ------------------------------------------------------------------ */
 
@@ -43,12 +43,12 @@ const ADB_CANDIDATES = [
   "/usr/local/bin/adb",
   "/usr/bin/adb",
   "/opt/homebrew/bin/adb",
-  // ultimo recurso: o adb empacotado com o scrcpy (pode falhar no Windows)
+  // último recurso: o adb empacotado com o scrcpy (pode falhar no Windows)
   path.join(SCRCPY_WINGET_DIR, "scrcpy-win64-v4.0", "adb.exe"),
 ];
 
 const SCRCPY_CANDIDATES = [
-  // versao fixa comum no WinGet; o resolveBinary tambem varre a pasta
+  // versão fixa comum no WinGet; o resolveBinary também varre a pasta
   path.join(SCRCPY_WINGET_DIR, "scrcpy-win64-v4.0", "scrcpy.exe"),
   path.join(process.env.ProgramFiles ?? "C:\\Program Files", "scrcpy", "scrcpy.exe"),
   // Instalacoes manuais vem antes das do sistema de proposito: quem baixou
@@ -70,7 +70,7 @@ function whichOnPath(name: string): string | null {
   for (const dir of pathEnv.split(path.delimiter)) {
     if (!dir) continue;
     // Evita o adb do pacote scrcpy: ele costuma dar CreateProcessW error 5
-    // e pode subir um servidor sem mDNS util.
+    // e pode subir um servidor sem mDNS útil.
     if (name === "adb" && /Genymobile\.scrcpy/i.test(dir)) continue;
     for (const e of ext) {
       const full = path.join(dir, platform() === "win32" ? exeName : `${name}${e}`);
@@ -80,13 +80,13 @@ function whichOnPath(name: string): string | null {
   return null;
 }
 
-/** Resolve um binario pela lista de candidatos, com glob leve de versao. */
+/** Resolve um binário pela lista de candidatos, com glob leve de versão. */
 function resolveBinary(candidates: string[], nameOnPath: string): string | null {
   for (const candidate of candidates) {
     if (existsSync(candidate)) return candidate;
   }
 
-  // qualquer versao do scrcpy dentro da pasta do WinGet (scrcpy-win64-vX.Y)
+  // qualquer versão do scrcpy dentro da pasta do WinGet (scrcpy-win64-vX.Y)
   if (platform() === "win32" && nameOnPath === "scrcpy" && existsSync(SCRCPY_WINGET_DIR)) {
     try {
       for (const dir of readdirSync(SCRCPY_WINGET_DIR)) {
@@ -101,7 +101,7 @@ function resolveBinary(candidates: string[], nameOnPath: string): string | null 
   const fromPath = whichOnPath(nameOnPath);
   if (fromPath) return fromPath;
 
-  // Ultimo recurso no Windows: adb empacotado com o scrcpy (qualquer versao)
+  // Último recurso no Windows: adb empacotado com o scrcpy (qualquer versão)
   if (platform() === "win32" && nameOnPath === "adb" && existsSync(SCRCPY_WINGET_DIR)) {
     try {
       for (const dir of readdirSync(SCRCPY_WINGET_DIR)) {
@@ -131,13 +131,13 @@ export function scrcpyPath(): string | null {
 
 export class AdbNotFoundError extends Error {
   constructor() {
-    super("adb nao encontrado. Instale com: winget install Google.PlatformTools");
+    super("adb não encontrado. Instale com: winget install Google.PlatformTools");
     this.name = "AdbNotFoundError";
   }
 }
 
 /* ------------------------------------------------------------------ *
- * Execucao
+ * Execução
  * ------------------------------------------------------------------ */
 
 export async function adb(args: string[], timeoutMs = 15_000): Promise<string> {
@@ -152,7 +152,7 @@ export async function adb(args: string[], timeoutMs = 15_000): Promise<string> {
     return `${stdout}${stderr}`;
   } catch (err) {
     // o adb usa exit code != 0 pra coisas normais (ex: connect falhou).
-    // Devolvemos a saida pro chamador decidir em vez de estourar.
+    // Devolvemos a saída pro chamador decidir em vez de estourar.
     const e = err as { stdout?: string; stderr?: string; message?: string };
     return `${e.stdout ?? ""}${e.stderr ?? ""}${e.stdout || e.stderr ? "" : (e.message ?? "")}`;
   }
@@ -173,7 +173,7 @@ export async function listDevices(): Promise<Device[]> {
     if (!trimmed || trimmed.startsWith("List of devices")) continue;
     if (trimmed.startsWith("*")) continue; // "* daemon started successfully"
 
-    // Cuidado: o serial PODE ter espaco. Quando duas instancias mDNS tem o
+    // Cuidado: o serial PODE ter espaço. Quando duas instancias mDNS tem o
     // mesmo nome, o adb desambigua com um sufixo e a linha vira
     //   adb-RQ...-372ZY9 (2)._adb-tls-connect._tcp   device  model:SM_S938B
     // Um split cego pegaria "(2)._adb-tls-connect._tcp" como estado e
@@ -201,9 +201,9 @@ export async function listDevices(): Promise<Device[]> {
 }
 
 /**
- * Junta entradas que sao o mesmo aparelho fisico.
+ * Junta entradas que são o mesmo aparelho fisico.
  *
- * Quando USB e Wi-Fi estao ativos ao mesmo tempo (ou mDNS + adb connect),
+ * Quando USB e Wi-Fi estão ativos ao mesmo tempo (ou mDNS + adb connect),
  * o mesmo celular aparece duas vezes. Usamos `ro.serialno` como chave e
  * preferimos a entrada USB (mais estavel e com menor latencia).
  */
@@ -252,8 +252,8 @@ function sortPreferUsb(devices: Device[]): Device[] {
 }
 
 /**
- * Se o celular ja esta no cabo, derruba as conexoes Wi-Fi/mDNS do mesmo
- * aparelho. Assim o painel e o scrcpy nao pegam o transporte sem fio por engano.
+ * Se o celular já está no cabo, derruba as conexoes Wi-Fi/mDNS do mesmo
+ * aparelho. Assim o painel e o scrcpy não pegam o transporte sem fio por engano.
  */
 async function dropWifiWhenUsbPresent(devices: Device[]): Promise<Device[]> {
   const usbProntos = devices.filter((d) => d.state === "device" && !d.wireless);
@@ -338,20 +338,20 @@ export const CONNECT_SERVICE = "_adb-tls-connect._tcp";
  * Aqui mora a armadilha que fazia o celular ficar eternamente em
  * "pareando dispositivo".
  *
- * Existe um servidor adb unico por maquina, na porta 5037, e quem o
- * iniciou primeiro manda. Varias distros (e o proprio scrcpy) trazem um
+ * Existe um servidor adb único por maquina, na porta 5037, e quem o
+ * iniciou primeiro manda. Várias distros (e o próprio scrcpy) trazem um
  * `adb` cuja build vem SEM descoberta mDNS funcional, no Debian/Ubuntu/
  * Mint o pacote `android-tools-adb` e assim.
  *
- * O detalhe cruel: essa build tambem se identifica como "1.0.41", a mesma
- * versao de protocolo do adb das Platform Tools. Como as versoes batem, o
- * cliente novo NAO reinicia o servidor velho (que e o que ele faria numa
+ * O detalhe cruel: essa build também se identifica como "1.0.41", a mesma
+ * versão de protocolo do adb das Platform Tools. Como as versoes batem, o
+ * cliente novo NÃO reinicia o servidor velho (que e o que ele faria numa
  * incompatibilidade de verdade) e passa a conversar com um servidor onde
  * `adb mdns services` responde vazio pra sempre.
  *
- * Resultado: o celular le o QR, anuncia o servico na rede e fica
+ * Resultado: o celular le o QR, anuncia o serviço na rede e fica
  * esperando; o PC nunca enxerga o anuncio, nunca roda `adb pair`, e o
- * aparelho trava em "pareando dispositivo" ate o usuario desistir.
+ * aparelho trava em "pareando dispositivo" até o usuário desistir.
  *
  * A checagem abaixo detecta isso e reinicia o servidor com o adb que NOS
  * escolhemos, que e o que tem mDNS.
@@ -359,14 +359,14 @@ export const CONNECT_SERVICE = "_adb-tls-connect._tcp";
 
 export interface MdnsHealth {
   ok: boolean;
-  /** versao do daemon relatada pelo adb, quando disponivel */
+  /** versão do daemon relatada pelo adb, quando disponível */
   daemon: string | null;
   /** true quando precisamos reiniciar o servidor pra consertar */
   restarted: boolean;
   detail: string;
 }
 
-/** `adb mdns check` responde com a versao do daemon quando o mDNS vive. */
+/** `adb mdns check` responde com a versão do daemon quando o mDNS vive. */
 async function mdnsDaemonVersion(): Promise<string | null> {
   const out = await adb(["mdns", "check"], 10_000);
   const achado = out.match(/mdns daemon version \[(.+?)\]/i);
@@ -376,15 +376,15 @@ async function mdnsDaemonVersion(): Promise<string | null> {
 let saudeEmCache: MdnsHealth | null = null;
 
 /**
- * Garante que o servidor adb em uso enxerga servicos mDNS.
+ * Garante que o servidor adb em uso enxerga serviços mDNS.
  * O resultado fica em cache porque reiniciar o servidor derruba as
- * conexoes sem fio abertas, nao da pra fazer isso a cada poll.
+ * conexoes sem fio abertas, não da pra fazer isso a cada poll.
  */
 export async function ensureMdnsReady(forcar = false): Promise<MdnsHealth> {
   if (saudeEmCache?.ok && !forcar) return saudeEmCache;
 
   if (!adbPath()) {
-    saudeEmCache = { ok: false, daemon: null, restarted: false, detail: "adb nao encontrado." };
+    saudeEmCache = { ok: false, daemon: null, restarted: false, detail: "adb não encontrado." };
     return saudeEmCache;
   }
 
@@ -394,7 +394,7 @@ export async function ensureMdnsReady(forcar = false): Promise<MdnsHealth> {
     return saudeEmCache;
   }
 
-  // Servidor sem mDNS: derruba e sobe de novo com o nosso binario.
+  // Servidor sem mDNS: derruba e sobe de novo com o nosso binário.
   await adb(["kill-server"], 10_000);
   await adb(["start-server"], 20_000);
   daemon = await mdnsDaemonVersion();
@@ -404,28 +404,28 @@ export async function ensureMdnsReady(forcar = false): Promise<MdnsHealth> {
         ok: true,
         daemon,
         restarted: true,
-        detail: "O servidor adb em uso nao tinha mDNS; reiniciei com o adb correto.",
+        detail: "O servidor adb em uso não tinha mDNS; reiniciei com o adb correto.",
       }
     : {
         ok: false,
         daemon: null,
         restarted: true,
         detail:
-          "Este adb nao tem descoberta mDNS. Instale as Platform Tools oficiais do Android " +
+          "Este adb não tem descoberta mDNS. Instale as Platform Tools oficiais do Android " +
           "(o pacote adb da distro costuma vir sem mDNS) e abra o painel de novo.",
       };
 
   return saudeEmCache;
 }
 
-/** Usado quando o usuario manda procurar de novo: refaz a checagem. */
+/** Usado quando o usuário manda procurar de novo: refaz a checagem. */
 export function limparCacheMdns(): void {
   saudeEmCache = null;
 }
 
 /**
- * Conecta no primeiro endpoint de conexao anunciado por mDNS.
- * A porta de conexao muda a cada vez que a depuracao sem fio e religada,
+ * Conecta no primeiro endpoint de conexão anunciado por mDNS.
+ * A porta de conexão muda a cada vez que a depuração sem fio e religada,
  * por isso nunca guardamos ip:porta fixo.
  */
 export async function connectViaMdns(): Promise<{ ok: boolean; endpoint: string | null }> {
@@ -449,11 +449,11 @@ export async function disconnectAll(): Promise<string> {
  * ------------------------------------------------------------------ */
 
 /**
- * Versao do scrcpy instalado.
+ * Versão do scrcpy instalado.
  *
  * Importa mais do que parece: o scrcpy empacotado pelo Debian/Ubuntu/Mint
- * costuma ser o 1.25, de 2022, que nao fala com Android recente e falha
- * com um "Could not retrieve device information" que nao explica nada.
+ * costuma ser o 1.25, de 2022, que não fala com Android recente e falha
+ * com um "Could not retrieve device information" que não explica nada.
  * Da 2.0 em diante funciona.
  */
 export const SCRCPY_MINIMO = 2;
@@ -481,12 +481,12 @@ export async function scrcpyVersion(): Promise<{ texto: string | null; maior: nu
 
 export class ScrcpyNotFoundError extends Error {
   constructor() {
-    super("scrcpy nao encontrado. Instale com: winget install Genymobile.scrcpy");
+    super("scrcpy não encontrado. Instale com: winget install Genymobile.scrcpy");
     this.name = "ScrcpyNotFoundError";
   }
 }
 
-/** Le a resolucao fisica (ou override) do aparelho via `wm size`. */
+/** Le a resolução fisica (ou override) do aparelho via `wm size`. */
 export async function devicePhysicalSize(
   serial: string,
 ): Promise<{ width: number; height: number } | null> {
@@ -534,7 +534,7 @@ export function cropForAspect(
 
 /**
  * Janela 9:16 que cabe num monitor 1080p em paisagem.
- * O video continua em max-size 1920 (textura 1080x1920); a janela e so
+ * O vídeo continua em max-size 1920 (textura 1080x1920); a janela e só
  * a previa. Abrir em 1080x1920 sem borda cobria a tela inteira e
  * impedia de mexer no PC.
  */
@@ -542,9 +542,9 @@ const JANELA_9_16_ALTURA = 900;
 const JANELA_9_16_LARGURA = par(Math.round((JANELA_9_16_ALTURA * 9) / 16)); // 506
 
 /**
- * Completa crop e tamanho da janela quando o usuario pediu 9:16.
+ * Completa crop e tamanho da janela quando o usuário pediu 9:16.
  * Sem o crop o scrcpy abre na proporcao nativa do aparelho e o OBS
- * nao fica em 9:16.
+ * não fica em 9:16.
  */
 export async function resolveMirrorOptions(
   serial: string,
@@ -563,7 +563,7 @@ export async function resolveMirrorOptions(
     const ladoMaior = options.maxSize && options.maxSize > 0 ? options.maxSize : 1920;
     resolved.maxSize = ladoMaior;
     // Nunca usar 1080x1920 como tamanho de janela: estoura monitores
-    // paisagem. So aplica o tamanho "que cabe" se o cliente nao pediu outro.
+    // paisagem. Só aplica o tamanho "que cabe" se o cliente não pediu outro.
     resolved.windowWidth = resolved.windowWidth ?? JANELA_9_16_LARGURA;
     resolved.windowHeight = resolved.windowHeight ?? JANELA_9_16_ALTURA;
     if (!resolved.fps || resolved.fps <= 0) resolved.fps = 60;
@@ -621,8 +621,8 @@ function scrcpyProcessAlive(): boolean {
  * Sobe o scrcpy fora da arvore do Next.
  *
  * No Windows o spawn(detached) direto do `next dev` sobe o processo e ele
- * morre na hora (janela nao aparece, API mentia que abriu). A solucao
- * estavel e um .bat temporario com `set ADB=...` + `start /D pasta`, pra
+ * morre na hora (janela não aparece, API mentia que abriu). A solução
+ * estavel e um .bat temporário com `set ADB=...` + `start /D pasta`, pra
  * herdar o adb certo e achar as DLLs do scrcpy.
  */
 export async function launchScrcpy(
@@ -721,7 +721,7 @@ async function probeScrcpyFailure(
       try {
         child.kill();
       } catch {
-        /* ja morreu */
+        /* já morreu */
       }
       resolve(out.trim().slice(-800));
     }, 4_000);
