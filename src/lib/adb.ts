@@ -424,24 +424,46 @@ export function limparCacheMdns(): void {
 }
 
 /**
- * Conecta no primeiro endpoint de conexão anunciado por mDNS.
- * A porta de conexão muda a cada vez que a depuração sem fio e religada,
+ * Conecta nos endpoints de conexão anunciados por mDNS.
+ * A porta de conexão muda a cada vez que a depuração sem fio é religada,
  * por isso nunca guardamos ip:porta fixo.
  */
-export async function connectViaMdns(): Promise<{ ok: boolean; endpoint: string | null }> {
+export async function connectViaMdns(
+  targetEndpoint?: string,
+): Promise<{ ok: boolean; endpoints: string[]; endpoint: string | null }> {
   const services = await mdnsServices();
   const connect = services.filter((s) => s.type.startsWith(CONNECT_SERVICE.split(".")[0]));
 
-  for (const service of connect) {
-    const out = await adb(["connect", service.endpoint]);
-    if (/connected to/i.test(out)) return { ok: true, endpoint: service.endpoint };
+  if (targetEndpoint) {
+    const out = await adb(["connect", targetEndpoint]);
+    const ok = /connected to/i.test(out);
+    return { ok, endpoints: ok ? [targetEndpoint] : [], endpoint: targetEndpoint };
   }
 
-  return { ok: false, endpoint: connect[0]?.endpoint ?? null };
+  const connected: string[] = [];
+  for (const service of connect) {
+    const out = await adb(["connect", service.endpoint]);
+    if (/connected to/i.test(out)) {
+      connected.push(service.endpoint);
+    }
+  }
+
+  return {
+    ok: connected.length > 0,
+    endpoints: connected,
+    endpoint: connected[0] ?? connect[0]?.endpoint ?? null,
+  };
+}
+
+export async function disconnectDevice(serial?: string): Promise<string> {
+  if (serial && serial.trim()) {
+    return adb(["disconnect", serial.trim()]);
+  }
+  return adb(["disconnect"]);
 }
 
 export async function disconnectAll(): Promise<string> {
-  return adb(["disconnect"]);
+  return disconnectDevice();
 }
 
 /* ------------------------------------------------------------------ *

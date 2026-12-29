@@ -14,12 +14,16 @@ const ROTULO_ESTADO: Record<Device["state"], string> = {
 
 export default function DevicePanel({
   devices,
+  selectedSerial,
+  onSelectDevice,
   onRefresh,
 }: {
   devices: Device[];
+  selectedSerial: string | null;
+  onSelectDevice: (serial: string) => void;
   onRefresh: () => void;
 }) {
-  const [ocupado, setOcupado] = useState<"connect" | "disconnect" | null>(null);
+  const [ocupado, setOcupado] = useState<"connect" | "disconnect" | string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
 
   async function conectar() {
@@ -37,22 +41,36 @@ export default function DevicePanel({
     }
   }
 
-  async function desconectar() {
-    setOcupado("disconnect");
+  async function desconectar(serial?: string) {
+    setOcupado(serial ?? "disconnect");
     setErro(null);
     try {
-      await fetch("/api/connect", { method: "DELETE" });
+      await fetch("/api/connect", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ serial }),
+      });
       onRefresh();
     } finally {
       setOcupado(null);
     }
   }
 
+  const prontos = devices.filter((d) => d.state === "device");
+  const temMaisDeUm = prontos.length > 1;
+
   return (
     <section className="card p-5">
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="card-titulo">Dispositivos</h2>
-        <StatusPill tone={devices.some((d) => d.state === "device") ? "ok" : "idle"}>
+        <div>
+          <h2 className="card-titulo">Dispositivos Conectados</h2>
+          {temMaisDeUm && (
+            <p className="mt-0.5 text-xs text-[var(--texto-suave)]">
+              Clique no celular que você deseja espelhar.
+            </p>
+          )}
+        </div>
+        <StatusPill tone={prontos.length > 0 ? "ok" : "idle"}>
           {devices.length === 0
             ? "nenhum"
             : `${devices.length} ${devices.length === 1 ? "aparelho" : "aparelhos"}`}
@@ -61,32 +79,80 @@ export default function DevicePanel({
 
       {devices.length === 0 ? (
         <p className="mb-4 rounded-lg border border-dashed border-[var(--borda-forte)] px-4 py-6 text-center text-sm text-[var(--texto-fraco)]">
-          Nenhum celular. Conecte o cabo com depuração USB, ou use Wi-Fi (Procurar na rede / QR) se
-          não tiver cabo.
+          Nenhum celular conectado. Conecte o cabo com depuração USB ou use Wi-Fi (Procurar na rede / Parear por QR).
         </p>
       ) : (
         <ul className="mb-4 space-y-2">
-          {devices.map((device) => (
-            <li
-              key={device.serial}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--borda)] bg-[var(--superficie-2)] px-3 py-2.5"
-            >
-              <span className="flex min-w-0 flex-col">
-                <span className="text-sm font-medium">{device.model ?? "Android"}</span>
-                <span className="truncate text-xs text-[var(--texto-fraco)]">{device.serial}</span>
-              </span>
-              <span className="flex flex-none items-center gap-2">
-                {device.wireless ? (
-                  <span className="pill">Wi-Fi</span>
-                ) : (
-                  <span className="pill">USB</span>
-                )}
-                <StatusPill tone={device.state === "device" ? "ok" : "bad"}>
-                  {ROTULO_ESTADO[device.state]}
-                </StatusPill>
-              </span>
-            </li>
-          ))}
+          {devices.map((device) => {
+            const isPronto = device.state === "device";
+            const isSelecionado = isPronto && selectedSerial === device.serial;
+
+            return (
+              <li
+                key={device.serial}
+                onClick={() => {
+                  if (isPronto) onSelectDevice(device.serial);
+                }}
+                className={`group flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 transition-all ${
+                  isSelecionado
+                    ? "border-[var(--acento)] bg-[var(--acento-suave)] ring-2 ring-[var(--anel)]"
+                    : isPronto
+                      ? "cursor-pointer border-[var(--borda)] bg-[var(--superficie-2)] hover:border-[var(--borda-forte)] hover:bg-[var(--superficie)]"
+                      : "border-[var(--borda)] bg-[var(--superficie-2)] opacity-70"
+                }`}
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div
+                    className={`flex h-8 w-8 flex-none items-center justify-center rounded-lg text-sm font-semibold transition-colors ${
+                      isSelecionado
+                        ? "bg-[var(--acento)] text-[var(--acento-texto)]"
+                        : "bg-[var(--borda)] text-[var(--texto-suave)]"
+                    }`}
+                  >
+                    {isSelecionado ? "✓" : device.wireless ? "📶" : "🔌"}
+                  </div>
+
+                  <div className="flex min-w-0 flex-col">
+                    <div className="flex items-center gap-2">
+                      <span className="truncate text-sm font-semibold text-[var(--texto)]">
+                        {device.model ?? "Android"}
+                      </span>
+                      {isSelecionado && (
+                        <span className="rounded bg-[var(--acento)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--acento-texto)]">
+                          Espelhar Este
+                        </span>
+                      )}
+                    </div>
+                    <span className="truncate text-xs text-[var(--texto-fraco)]">{device.serial}</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-none items-center gap-2">
+                  <span className="pill text-xs">
+                    {device.wireless ? "Wi-Fi" : "USB"}
+                  </span>
+                  <StatusPill tone={isPronto ? "ok" : "bad"}>
+                    {ROTULO_ESTADO[device.state]}
+                  </StatusPill>
+
+                  {device.wireless && (
+                    <button
+                      type="button"
+                      title="Desconectar este Wi-Fi"
+                      disabled={ocupado !== null}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        desconectar(device.serial);
+                      }}
+                      className="ml-1 rounded-md p-1.5 text-xs text-[var(--texto-fraco)] hover:bg-[var(--perigo-suave)] hover:text-[var(--perigo)] transition-colors"
+                    >
+                      {ocupado === device.serial ? "..." : "Desconectar"}
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
 
@@ -94,14 +160,14 @@ export default function DevicePanel({
 
       <div className="flex flex-wrap gap-2">
         <button className="btn btn-primary" onClick={conectar} disabled={ocupado !== null}>
-          {ocupado === "connect" ? "Procurando..." : "Procurar na rede"}
+          {ocupado === "connect" ? "Procurando na rede..." : "Procurar na rede (Wi-Fi)"}
         </button>
         <button
           className="btn btn-danger"
-          onClick={desconectar}
+          onClick={() => desconectar()}
           disabled={ocupado !== null || devices.length === 0}
         >
-          Desconectar
+          {ocupado === "disconnect" ? "Desconectando..." : "Desconectar todos"}
         </button>
       </div>
     </section>

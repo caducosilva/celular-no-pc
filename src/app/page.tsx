@@ -14,6 +14,7 @@ import type { Device, ToolStatus } from "@/lib/types";
 export default function Home() {
   const [status, setStatus] = useState<ToolStatus | null>(null);
   const [devices, setDevices] = useState<Device[]>([]);
+  const [selectedSerial, setSelectedSerial] = useState<string | null>(null);
 
   const carregarDevices = useCallback(async () => {
     try {
@@ -42,10 +43,15 @@ export default function Home() {
     };
   }, [carregarDevices]);
 
-  // USB (cabo) tem prioridade; Wi-Fi só se não houver USB pronto
+  // Lista de aparelhos prontos para espelhar
+  const readyDevices = devices.filter((device) => device.state === "device");
+
+  // Se o usuário selecionou um aparelho manualmente e ele ainda existe, usa ele.
+  // Caso contrário, prefere o primeiro USB pronto ou o primeiro da lista.
   const conectado =
-    devices.find((device) => device.state === "device" && !device.wireless) ??
-    devices.find((device) => device.state === "device") ??
+    readyDevices.find((device) => device.serial === selectedSerial) ??
+    readyDevices.find((device) => !device.wireless) ??
+    readyDevices[0] ??
     null;
 
   return (
@@ -76,9 +82,11 @@ export default function Home() {
                   : "scrcpy pronto"}
           </StatusPill>
           <StatusPill tone={conectado ? "ok" : "idle"}>
-            {conectado
-              ? `${conectado.wireless ? "Wi-Fi" : "USB"}: ${conectado.model ?? "celular"}`
-              : "sem celular"}
+            {!conectado
+              ? "sem celular"
+              : readyDevices.length > 1
+                ? `Espelhando: ${conectado.model ?? "celular"} (${readyDevices.length} conectados)`
+                : `${conectado.wireless ? "Wi-Fi" : "USB"}: ${conectado.model ?? "celular"}`}
           </StatusPill>
         </div>
       </header>
@@ -107,11 +115,18 @@ export default function Home() {
 
       <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
         <div className="flex flex-col gap-4">
-          <DevicePanel devices={devices} onRefresh={carregarDevices} />
+          <DevicePanel
+            devices={devices}
+            selectedSerial={conectado?.serial ?? null}
+            onSelectDevice={setSelectedSerial}
+            onRefresh={carregarDevices}
+          />
           <PairPanel onPaired={carregarDevices} />
         </div>
         <MirrorPanel
           device={conectado}
+          readyDevices={readyDevices}
+          onSelectDevice={setSelectedSerial}
           scrcpyOk={Boolean(status?.scrcpy.found)}
           plataforma={status?.platform}
         />

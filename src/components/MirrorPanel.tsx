@@ -41,10 +41,14 @@ const DEFAULTS: MirrorOptions = {
 
 export default function MirrorPanel({
   device,
+  readyDevices = [],
+  onSelectDevice,
   scrcpyOk,
   plataforma,
 }: {
   device: Device | null;
+  readyDevices?: Device[];
+  onSelectDevice?: (serial: string) => void;
   scrcpyOk: boolean;
   /** vem do /api/status; define o comando de instalação sugerido */
   plataforma?: string;
@@ -70,7 +74,7 @@ export default function MirrorPanel({
       const dados = await resposta.json();
       if (!resposta.ok) throw new Error(dados.error ?? "Falha ao abrir o espelhamento.");
       setMensagem(
-        "Espelhamento aberto. Feche a janela para encerrar.",
+        `Janela do scrcpy aberta para ${device?.model ?? "o celular"}. Feche a janela para encerrar.`,
       );
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Falha ao abrir o espelhamento.");
@@ -80,10 +84,48 @@ export default function MirrorPanel({
   }
 
   const bloqueado = !device || !scrcpyOk;
+  const temVarios = readyDevices.length > 1;
 
   return (
     <section className="card p-5">
-      <h2 className="card-titulo mb-4">Espelhar</h2>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="card-titulo">Espelhar Tela</h2>
+        {device && (
+          <span className="pill text-xs font-semibold">
+            {device.wireless ? "📶 Wi-Fi" : "🔌 USB"}: {device.model ?? "Android"}
+          </span>
+        )}
+      </div>
+
+      {/* Seletor quando houver mais de um celular pronto */}
+      {temVarios && (
+        <div className="mb-5 rounded-xl border border-[var(--borda)] bg-[var(--superficie-2)] p-3">
+          <label className="mb-1.5 block text-xs font-semibold text-[var(--texto-suave)]">
+            Celular para espelhar agora:
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {readyDevices.map((d) => {
+              const isAtivo = d.serial === device?.serial;
+              return (
+                <button
+                  key={d.serial}
+                  type="button"
+                  onClick={() => onSelectDevice?.(d.serial)}
+                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                    isAtivo
+                      ? "bg-[var(--acento)] text-[var(--acento-texto)] shadow-sm"
+                      : "border border-[var(--borda-forte)] bg-[var(--superficie)] text-[var(--texto)] hover:bg-[var(--superficie-2)]"
+                  }`}
+                >
+                  <span>{d.wireless ? "📶" : "🔌"}</span>
+                  <span className="font-semibold">{d.model ?? "Celular"}</span>
+                  <span className="opacity-75 text-[10px]">({d.wireless ? "Wi-Fi" : "USB"})</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <p className="mb-5 text-sm text-[var(--texto-fraco)]">
         A imagem sai na resolução do próprio celular.
@@ -109,7 +151,11 @@ export default function MirrorPanel({
       {erro && <p className="aviso aviso-erro mb-4">{erro}</p>}
 
       <button className="btn btn-primary w-full" onClick={espelhar} disabled={bloqueado || enviando}>
-        {enviando ? "Abrindo..." : "Abrir espelhamento"}
+        {enviando
+          ? "Abrindo..."
+          : device
+            ? `Espelhar ${device.model ?? "celular"} (${device.wireless ? "Wi-Fi" : "USB"})`
+            : "Abrir espelhamento"}
       </button>
 
       {!scrcpyOk && (
